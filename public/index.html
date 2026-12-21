@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Вольт: чат-бот поддержки интернет-магазина электроники VOLT. Доставка, оплата, гарантия и возврат товаров.">
+  <meta name="theme-color" content="#0D120F">
+  <title>Вольт: чат-бот поддержки VOLT</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230D120F'/%3E%3Cpath d='M15 17h10l7 22 7-22h10L38 49H26L15 17Z' fill='%23F4F6F3'/%3E%3C/svg%3E">
+
+  <link rel="preload" href="fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plex-mono-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('volt-chat:theme');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="О боте и частые вопросы">
+      <a class="brand" href="/" aria-label="VOLT, вернуться в чат">
+        <span class="brand__name">VOLT</span>
+        <span class="brand__sub">support desk</span>
+      </a>
+
+      <section class="sidebar__intro" aria-labelledby="bot-card-name">
+        <div class="bot-id">
+          <span class="bot-id__avatar" aria-hidden="true">В</span>
+          <div>
+            <p class="bot-id__name" id="bot-card-name">Вольт</p>
+            <p class="bot-id__role">бот поддержки</p>
+          </div>
+        </div>
+        <p class="sidebar__copy">
+          Отвечаю на вопросы о доставке, оплате, гарантии и возврате.
+          Если понадобится человек, подскажу контакты оператора.
+        </p>
+      </section>
+
+      <nav class="topics" aria-labelledby="topics-title">
+        <h2 class="topics__title" id="topics-title">Частые вопросы</h2>
+        <ul class="topics__list" id="topics-list"></ul>
+      </nav>
+
+      <div class="sidebar__account" id="sidebar-account" hidden>
+        <p class="sidebar__account-label">Вы вошли как</p>
+        <p class="sidebar__account-name" id="account-name"></p>
+        <p class="sidebar__account-email" id="account-email"></p>
+        <button class="btn btn--sidebar" id="logout-btn" type="button">Выйти из аккаунта</button>
+      </div>
+
+      <footer class="sidebar__footer">
+        <p class="sidebar__contact-label">Поддержка</p>
+        <a class="sidebar__phone" href="tel:88005553535">8 800 555-35-35</a>
+        <p class="sidebar__hours">Ежедневно с 9:00 до 21:00 (МСК)</p>
+      </footer>
+    </aside>
+
+    <main class="chat" aria-label="Чат с ботом поддержки">
+      <header class="chat__header">
+        <div class="chat__peer">
+          <div class="avatar" aria-hidden="true">В</div>
+          <div class="chat__peer-info">
+            <h1 class="chat__title">Вольт</h1>
+            <p class="chat__status">
+              <span class="status-dot" aria-hidden="true"></span>
+              онлайн, бот поддержки VOLT
+            </p>
+          </div>
+        </div>
+
+        <div class="chat__actions">
+          <button
+            class="icon-btn"
+            id="theme-toggle"
+            type="button"
+            aria-label="Переключить тему"
+            title="Переключить тему"
+          >
+            <svg class="icon theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+            </svg>
+            <svg class="icon theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.6"/>
+              <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/>
+            </svg>
+          </button>
+
+          <button class="btn btn--quiet" id="clear-chat" type="button" aria-label="Очистить чат" title="Очистить чат">
+            <svg viewBox="0 0 24 24" class="icon icon--sm" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3M6.5 7l1 12h9l1-12M10 11v5M14 11v5"/>
+            </svg>
+            <span class="btn__label">Очистить чат</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="auth" id="auth-screen" hidden aria-labelledby="auth-title">
+        <div class="auth__box">
+          <p class="auth__eyebrow">VOLT support</p>
+          <h2 class="auth__title" id="auth-title">Вход в поддержку</h2>
+          <p class="auth__text" id="auth-text">
+            Войдите в аккаунт, чтобы продолжить диалог и сохранить историю на сервере.
+          </p>
+
+          <div class="auth__tabs" role="tablist" aria-label="Вход или регистрация">
+            <button class="auth-tab is-active" id="tab-login" type="button" role="tab" aria-selected="true">
+              Войти
+            </button>
+            <button class="auth-tab" id="tab-register" type="button" role="tab" aria-selected="false">
+              Регистрация
+            </button>
+          </div>
+
+          <form class="auth__form" id="auth-form" novalidate>
+            <div class="form-field" id="auth-name-field" hidden>
+              <label class="form-label" for="auth-name">Имя</label>
+              <input
+                class="form-input"
+                id="auth-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                minlength="2"
+                maxlength="50"
+                placeholder="Например, Анна"
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="auth-email">Email</label>
+              <input
+                class="form-input"
+                id="auth-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="255"
+                placeholder="you@example.com"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="auth-password">Пароль</label>
+              <input
+                class="form-input"
+                id="auth-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                minlength="6"
+                maxlength="72"
+                placeholder="Минимум 6 символов"
+                required
+              >
+            </div>
+
+            <p class="auth__error" id="auth-error" role="alert" hidden></p>
+            <button class="auth__submit" id="auth-submit" type="submit">Войти</button>
+          </form>
+        </div>
+      </section>
+
+      <section
+        class="chat__messages"
+        id="messages"
+        role="log"
+        aria-live="polite"
+        aria-label="История сообщений"
+        tabindex="0"
+      ></section>
+
+      <div class="chat__composer" id="chat-composer">
+        <form class="composer" id="message-form" novalidate>
+          <div class="composer__head">
+            <label class="composer__label" for="message-input">Сообщение</label>
+            <span class="composer__counter" id="char-counter" aria-hidden="true">0 / 500</span>
+          </div>
+
+          <div class="composer__row">
+            <div class="composer__field" id="composer-field">
+              <textarea
+                class="composer__input"
+                id="message-input"
+                name="message"
+                rows="1"
+                maxlength="500"
+                placeholder="Напишите вопрос..."
+                autocomplete="off"
+                aria-describedby="input-hint input-error"
+              ></textarea>
+            </div>
+
+            <button class="send-btn" id="send-btn" type="submit" disabled>Отправить</button>
+          </div>
+
+          <div class="composer__meta">
+            <p class="composer__hint" id="input-hint">Enter отправляет, Shift + Enter переносит строку</p>
+            <p class="composer__error" id="input-error" role="alert" hidden></p>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
